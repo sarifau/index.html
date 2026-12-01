@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioSmart Interactive | Sistem Ekskresi Manusia</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js untuk efek suara edukatif & umpan balik interaktif -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        bio: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        ocean: {
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-bio-200 selection:text-bio-900">
+
+    <!-- Notifikasi Toast Pengganti Alert -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Navigasi Atas Sticky -->
+    <nav id="navbar" class="fixed top-0 inset-x-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <button type="button" onclick="navigateToPage('sampul')" class="flex items-center gap-2.5 group text-left focus:outline-none">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-bio-500 to-ocean-600 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition">
+                        <i class="fa-solid fa-dna text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="font-display font-bold text-slate-900 text-lg tracking-tight">Bio<span class="text-bio-600">Smart</span></span>
+                        <span class="hidden sm:inline-block text-xs bg-bio-100 text-bio-800 font-semibold px-2 py-0.5 rounded-full ml-1">Biologi Kelas XI</span>
+                    </div>
+                </button>
+
+                <!-- Menu Desktop (Berbasis Halaman) -->
+                <div class="hidden xl:flex items-center space-x-1 text-xs font-semibold">
+                    <button type="button" onclick="navigateToPage('sampul')" data-nav="sampul" class="nav-page-btn px-3 py-2 rounded-lg bg-bio-50 text-bio-700 transition">Sampul</button>
+                    <button type="button" onclick="navigateToPage('pendahuluan')" data-nav="pendahuluan" class="nav-page-btn px-3 py-2 rounded-lg text-slate-600 hover:text-bio-600 hover:bg-bio-50 transition">1. Pendahuluan</button>
+                    <button type="button" onclick="navigateToPage('materi')" data-nav="materi" class="nav-page-btn px-3 py-2 rounded-lg text-slate-600 hover:text-bio-600 hover:bg-bio-50 transition">2. Materi</button>
+                    <button type="button" onclick="navigateToPage('pendalaman')" data-nav="pendalaman" class="nav-page-btn px-3 py-2 rounded-lg text-slate-600 hover:text-bio-600 hover:bg-bio-50 transition">3. Lab V-A-K</button>
+                    <button type="button" onclick="navigateToPage('latihan')" data-nav="latihan" class="nav-page-btn px-3 py-2 rounded-lg text-slate-600 hover:text-bio-600 hover:bg-bio-50 transition">4. Latihan Soal</button>
+                    <button type="button" onclick="navigateToPage('studi-kasus')" data-nav="studi-kasus" class="nav-page-btn px-3 py-2 rounded-lg text-slate-600 hover:text-bio-600 hover:bg-bio-50 transition">5. Studi Kasus</button>
+                    <button type="button" onclick="navigateToPage('refleksi')" data-nav="refleksi" class="nav-page-btn px-3 py-2 rounded-lg text-slate-600 hover:text-bio-600 hover:bg-bio-50 transition">6. Refleksi</button>
+                    <button type="button" onclick="navigateToPage('penutup')" data-nav="penutup" class="nav-page-btn px-3 py-2 rounded-lg text-slate-600 hover:text-bio-600 hover:bg-bio-50 transition">7. Penutup</button>
+                </div>
+
+                <!-- Progress Bar & Mobile Button -->
+                <div class="flex items-center gap-3">
+                    <div class="hidden sm:flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
+                        <i class="fa-solid fa-award text-amber-500 text-sm"></i>
+                        <span class="text-xs font-semibold text-slate-700">Progres: <span id="nav-progress-text">0%</span></span>
+                    </div>
+                    <button id="mobile-menu-btn" class="xl:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu" class="hidden xl:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <button type="button" onclick="navigateToPage('sampul')" data-nav="sampul" class="nav-page-btn mobile-link w-full text-left block px-3 py-2.5 rounded-xl text-sm font-medium bg-bio-50 text-bio-700">0. Halaman Sampul</button>
+            <button type="button" onclick="navigateToPage('pendahuluan')" data-nav="pendahuluan" class="nav-page-btn mobile-link w-full text-left block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-bio-50 hover:text-bio-700">1. Pendahuluan & Tujuan</button>
+            <button type="button" onclick="navigateToPage('materi')" data-nav="materi" class="nav-page-btn mobile-link w-full text-left block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-bio-50 hover:text-bio-700">2. Uraian Materi Berdiferensiasi</button>
+            <button type="button" onclick="navigateToPage('pendalaman')" data-nav="pendalaman" class="nav-page-btn mobile-link w-full text-left block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-bio-50 hover:text-bio-700">3. Pendalaman (Visual-Auditori-Kinestetik)</button>
+            <button type="button" onclick="navigateToPage('latihan')" data-nav="latihan" class="nav-page-btn mobile-link w-full text-left block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-bio-50 hover:text-bio-700">4. Latihan Soal Interaktif</button>
+            <button type="button" onclick="navigateToPage('studi-kasus')" data-nav="studi-kasus" class="nav-page-btn mobile-link w-full text-left block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-bio-50 hover:text-bio-700">5. Studi Kasus Klinis</button>
+            <button type="button" onclick="navigateToPage('refleksi')" data-nav="refleksi" class="nav-page-btn mobile-link w-full text-left block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-bio-50 hover:text-bio-700">6. Refleksi Diri</button>
+            <button type="button" onclick="navigateToPage('penutup')" data-nav="penutup" class="nav-page-btn mobile-link w-full text-left block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-bio-50 hover:text-bio-700">7. Penutup & Identitas Pengembang</button>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- HALAMAN 0: SAMPUL (COVER)                                             -->
+    <!-- ===================================================================== -->
+    <header id="page-sampul" class="app-page relative pt-24 pb-20 lg:pt-28 lg:pb-24 min-h-screen flex items-center overflow-hidden bg-gradient-to-br from-slate-900 via-bio-900 to-ocean-900 text-white">
+        <!-- Dekorasi Latar Abstrak Biologis -->
+        <div class="absolute inset-0 opacity-15 pointer-events-none">
+            <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <circle cx="15" cy="25" r="20" fill="#10b981"/>
+                <circle cx="85" cy="75" r="28" fill="#0ea5e9"/>
+                <circle cx="65" cy="15" r="12" fill="#a7f3d0"/>
+            </svg>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <!-- Kolom Teks Sampul -->
+                <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm text-bio-200 text-xs sm:text-sm font-medium">
+                        <span class="w-2 h-2 rounded-full bg-bio-400 animate-pulse"></span>
+                        <span>Biologi Kelas XI • SMAN 2 Dusun Utara • Kurikulum Merdeka</span>
+                    </div>
+
+                    <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                        Sistem Ekskresi Manusia: <span class="text-transparent bg-clip-text bg-gradient-to-r from-bio-300 to-cyan-300">Mekanisme Ginjal & Homeostasis</span>
+                    </h1>
+
+                    <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Jelajahi bagaimana jutaan nefron di dalam ginjal bekerja tanpa henti menyaring darah, menjaga keseimbangan cairan tubuh, dan membuang limbah metabolisme secara presisi.
+                    </p>
+
+                    <!-- Input Nama Siswa Opsional untuk Personalisasi -->
+                    <div class="max-w-md mx-auto lg:mx-0 bg-white/10 backdrop-blur-md p-2 rounded-2xl border border-white/20 flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="student-name-input" placeholder="Ketik namamu untuk sertifikat refleksi..." class="w-full px-4 py-2.5 rounded-xl bg-white/90 text-slate-900 placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-bio-400">
+                        <button type="button" onclick="saveStudentName()" class="px-5 py-2.5 rounded-xl bg-bio-500 hover:bg-bio-400 text-slate-950 font-bold text-sm transition whitespace-nowrap shadow-lg">
+                            Simpan Nama
+                        </button>
+                    </div>
+
+                    <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+                        <button type="button" onclick="navigateToPage('pendahuluan')" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-bio-500 to-emerald-400 hover:from-bio-400 hover:to-emerald-300 text-slate-950 font-bold text-base shadow-xl shadow-bio-950/50 transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                            <span>Mulai Belajar (Halaman 1)</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button type="button" onclick="navigateToPage('pendalaman')" class="px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-base transition flex items-center gap-2">
+                            <i class="fa-solid fa-flask"></i>
+                            <span>Lab Simulasi V-A-K</span>
+                        </button>
+                    </div>
+
+                    <!-- Identitas Pengembang Ringkas di Sampul -->
+                    <div class="pt-1 flex items-center justify-center lg:justify-start gap-2.5 text-xs sm:text-sm text-bio-100/90">
+                        <i class="fa-solid fa-chalkboard-user text-bio-300"></i>
+                        <span>Disusun oleh: <strong>Sari Fauziah, S.Pd</strong> — Guru Biologi Kelas XI, SMAN 2 Dusun Utara</span>
+                    </div>
+                </div>
+
+                <!-- Kolom Visualisasi Anatomi Ginjal Makroskopis Interaktif -->
+                <div class="lg:col-span-6">
+                    <div class="relative bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-5 sm:p-6 shadow-2xl">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-bio-200"><i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Anatomi Ginjal Manusia (Klik Bagian)</span>
+                            <span class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full text-slate-200">Penampang Frontal</span>
+                        </div>
+
+                        <svg viewBox="0 0 460 320" class="w-full h-auto drop-shadow-xl select-none" aria-label="Ilustrasi Anatomi Ginjal Lengkap">
+                            <defs>
+                                <linearGradient id="kidneyOuterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#f43f5e"/>
+                                    <stop offset="100%" stop-color="#be123c"/>
+                                </linearGradient>
+                                <linearGradient id="kidneyMedullaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fb7185"/>
+                                    <stop offset="100%" stop-color="#e11d48"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Kapsula Fibrosa & Korteks Renalis -->
+                            <path onclick="inspectKidneyPart('kapsula')" class="cursor-pointer hover:opacity-95 transition"
+                                  d="M 165 30 C 70 30, 35 105, 35 160 C 35 215, 70 290, 165 290 C 215 290, 235 250, 235 215 C 235 195, 212 185, 212 160 C 212 135, 235 125, 235 105 C 235 70, 215 30, 165 30 Z"
+                                  fill="url(#kidneyOuterGrad)" stroke="#fda4af" stroke-width="4"/>
+
+                            <!-- Area Korteks Dalam -->
+                            <path onclick="inspectKidneyPart('korteks')" class="cursor-pointer hover:opacity-90 transition"
+                                  d="M 162 44 C 82 44, 52 110, 52 160 C 52 210, 82 276, 162 276 C 202 276, 218 242, 218 212 C 218 194, 198 184, 198 160 C 198 136, 218 126, 218 108 C 218 78, 202 44, 162 44 Z"
+                                  fill="#fda4af" opacity="0.35"/>
+
+                            <!-- Piramida Medula Renalis -->
+                            <g onclick="inspectKidneyPart('medula')" class="cursor-pointer hover:opacity-85 transition" fill="url(#kidneyMedullaGrad)" stroke="#ffe4e6" stroke-width="1.5">
+                                <path d="M 135 58 L 168 68 L 155 102 L 118 85 Z"/>
+                                <path d="M 85 95 L 130 112 L 122 140 L 72 132 Z"/>
+                                <path d="M 70 150 L 120 152 L 120 175 L 70 178 Z"/>
+                                <path d="M 82 198 L 128 186 L 136 212 L 96 232 Z"/>
+                                <path d="M 132 238 L 155 215 L 172 246 L 145 264 Z"/>
+                            </g>
+
+                            <!-- Arteri Renalis (Merah Terang) -->
+                            <path onclick="inspectKidneyPart('arteri')" class="cursor-pointer hover:brightness-110 transition"
+                                  d="M 310 118 L 215 135 L 175 115 M 215 135 L 175 155"
+                                  fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="round"/>
+
+                            <!-- Vena Renalis (Biru) -->
+                            <path onclick="inspectKidneyPart('vena')" class="cursor-pointer hover:brightness-110 transition"
+                                  d="M 310 148 L 212 160 L 175 178"
+                                  fill="none" stroke="#38bdf8" stroke-width="11" stroke-linecap="round"/>
+
+                            <!-- Pelvis Renalis & Kaliks (Kuning Emas) -->
+                            <path onclick="inspectKidneyPart('pelvis')" class="cursor-pointer hover:brightness-110 transition"
+                                  d="M 152 102 L 178 135 L 122 140 L 174 155 L 120 175 L 174 175 L 136 212 L 182 185 C 202 188, 222 195, 232 225 L 246 305 L 226 305 L 214 230 C 206 205, 192 198, 174 195 Z"
+                                  fill="#fde047" stroke="#eab308" stroke-width="2" stroke-linejoin="round"/>
+
+                            <!-- Ureter -->
+                            <path onclick="inspectKidneyPart('ureter')" class="cursor-pointer hover:brightness-110 transition"
+                                  d="M 224 222 L 236 308" fill="none" stroke="#facc15" stroke-width="14" stroke-linecap="round"/>
+
+                            <!-- Garis Penunjuk & Label Anatomi -->
+                            <g class="text-[11px] font-semibold fill-white">
+                                <line x1="85" y1="52" x2="265" y2="35" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2,2"/>
+                                <text x="270" y="39" class="cursor-pointer hover:fill-bio-300" onclick="inspectKidneyPart('kapsula')">1. Kapsula Fibrosa</text>
+
+                                <line x1="62" y1="112" x2="265" y2="62" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2,2"/>
+                                <text x="270" y="66" class="cursor-pointer hover:fill-bio-300" onclick="inspectKidneyPart('korteks')">2. Korteks Renalis</text>
+
+                                <line x1="105" y1="122" x2="265" y2="89" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2,2"/>
+                                <text x="270" y="93" class="cursor-pointer hover:fill-bio-300" onclick="inspectKidneyPart('medula')">3. Medula (Piramida)</text>
+
+                                <line x1="275" y1="118" x2="315" y2="118" stroke="#fca5a5" stroke-width="1.5"/>
+                                <text x="320" y="122" fill="#fca5a5" class="cursor-pointer" onclick="inspectKidneyPart('arteri')">4. Arteri Renalis</text>
+
+                                <line x1="275" y1="148" x2="315" y2="148" stroke="#7dd3fc" stroke-width="1.5"/>
+                                <text x="320" y="152" fill="#7dd3fc" class="cursor-pointer" onclick="inspectKidneyPart('vena')">5. Vena Renalis</text>
+
+                                <line x1="185" y1="175" x2="265" y2="185" stroke="#fde047" stroke-width="1" stroke-dasharray="2,2"/>
+                                <text x="270" y="189" fill="#fde047" class="cursor-pointer" onclick="inspectKidneyPart('pelvis')">6. Pelvis & Kaliks</text>
+
+                                <line x1="234" y1="265" x2="275" y2="265" stroke="#fde047" stroke-width="1" stroke-dasharray="2,2"/>
+                                <text x="280" y="269" fill="#fde047" class="cursor-pointer" onclick="inspectKidneyPart('ureter')">7. Ureter</text>
+                            </g>
+                        </svg>
+
+                        <!-- Box Keterangan Bagian Ginjal yang Diklik -->
+                        <div id="kidney-part-info" class="mt-3 p-3.5 rounded-2xl bg-slate-950/70 border border-white/15 text-xs text-slate-200 leading-relaxed">
+                            <span class="font-bold text-bio-300"><i class="fa-solid fa-hand-pointer mr-1"></i> Korteks Renalis:</span> Bagian terluar ginjal yang mengandung jutaan Badan Malpighi (glomerulus & kapsula Bowman) tempat berlangsungnya tahap filtrasi darah.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kontainer Utama Halaman-Halaman Konten -->
+    <main id="pages-wrapper" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16 min-h-screen">
+
+        <!-- ===================================================================== -->
+        <!-- HALAMAN 1: PENDAHULUAN & TUJUAN PEMBELAJARAN                        -->
+        <!-- ===================================================================== -->
+        <section id="page-pendahuluan" class="app-page hidden">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-6 mb-8">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-bio-600 bg-bio-50 px-3 py-1 rounded-full">Halaman 01 • Orientasi</span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-2">Pendahuluan & Tujuan Pembelajaran</h2>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-slate-500 bg-slate-50 px-4 py-2 rounded-2xl border border-slate-200">
+                        <i class="fa-regular fa-clock text-bio-600"></i>
+                        <span>Estimasi Belajar: <strong>45 Menit</strong></span>
+                    </div>
+                </div>
+
+                <!-- Apercepsi Kontekstual -->
+                <div class="bg-gradient-to-r from-bio-50 to-cyan-50 border border-bio-100 rounded-2xl p-6 mb-8">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-bio-600 text-white flex items-center justify-center shrink-0 shadow-md">
+                            <i class="fa-solid fa-lightbulb text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-900">Mengapa Kita Perlu Mempelajarinya? (Apersepsi)</h3>
+                            <p class="text-slate-700 mt-1.5 leading-relaxed text-sm sm:text-base">
+                                Bayangkan jika kota tempat tinggalmu tidak memiliki petugas kebersihan selama seminggu—sampah akan menumpuk dan meracuni lingkungan. Hal serupa terjadi di dalam tubuh kita! Setiap sel menghasilkan limbah metabolisme seperti <strong>urea, amonia, dan kelebihan ion</strong>. Tanpa sistem ekskresi yang dikendalikan oleh ginjal, racun metabolik akan merusak sel-sel tubuh dalam hitungan hari.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tujuan Pembelajaran -->
+                <h3 class="font-display font-bold text-lg text-slate-900 mb-4">Capaian & Tujuan Pembelajaran:</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-bio-300 transition">
+                        <span class="w-7 h-7 rounded-full bg-bio-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <p class="text-sm sm:text-base text-slate-700"><strong>Menganalisis Struktur & Fungsi:</strong> Mengidentifikasi bagian-bagian utama ginjal dan struktur mikroskopis nefron beserta fungsinya.</p>
+                    </div>
+                    <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-bio-300 transition">
+                        <span class="w-7 h-7 rounded-full bg-bio-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <p class="text-sm sm:text-base text-slate-700"><strong>Mengurutkan Mekanisme:</strong> Menjelaskan 3 tahapan pembentukan urine (filtrasi, reabsorpsi, augmentasi) termasuk zat yang terlibat dan hasilnya.</p>
+                    </div>
+                    <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-bio-300 transition">
+                        <span class="w-7 h-7 rounded-full bg-bio-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <p class="text-sm sm:text-base text-slate-700"><strong>Mengevaluasi Homeostasis:</strong> Menghubungkan peran hormon ADH dan aldosteron terhadap volume serta kepekatan urine.</p>
+                    </div>
+                    <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-bio-300 transition">
+                        <span class="w-7 h-7 rounded-full bg-bio-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                        <p class="text-sm sm:text-base text-slate-700"><strong>Mendiagnosis Gangguan:</strong> Menganalisis hasil uji laboratorium urine untuk mendeteksi kelainan sistem ekskresi secara ilmiah.</p>
+                    </div>
+                </div>
+
+                <!-- Navigasi Antar Halaman -->
+                <div class="mt-10 pt-6 border-t border-slate-100 flex items-center justify-between gap-4">
+                    <button type="button" onclick="navigateToPage('sampul')" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> Kembali ke Sampul
+                    </button>
+                    <button type="button" onclick="navigateToPage('materi')" class="px-6 py-3 rounded-xl bg-bio-600 hover:bg-bio-500 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                        <span>Lanjut: Materi Berdiferensiasi</span> <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- HALAMAN 2: URAIAN MATERI BERDIFERENSIASI                              -->
+        <!-- ===================================================================== -->
+        <section id="page-materi" class="app-page hidden">
+            <div class="text-center max-w-3xl mx-auto mb-8">
+                <span class="text-xs font-bold uppercase tracking-wider text-ocean-600 bg-sky-50 px-3 py-1 rounded-full">Halaman 02 • Diferensiasi Konten</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-2">Uraian Materi Berdiferensiasi</h2>
+                <p class="text-slate-600 mt-2 text-sm sm:text-base">
+                    Pilih tingkat kedalaman materi sesuai kesiapan belajarmu saat ini. <strong>Esensi konsep inti tetap sama</strong>, namun disajikan dengan kedalaman analisis dan terminologi yang bertahap.
+                </p>
+            </div>
+
+            <!-- Pemilih Level Kesiapan (Tiered Content Selector) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto mb-8">
+                <button onclick="setDifficultyTier('sederhana')" id="btn-tier-sederhana" class="tier-btn p-4 rounded-2xl border-2 border-bio-600 bg-bio-50 text-left transition shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-bio-700">Level 1 • Dasar</span>
+                        <i class="fa-solid fa-seedling text-bio-600"></i>
+                    </div>
+                    <div class="font-display font-bold text-slate-900">Tingkat Sederhana</div>
+                    <p class="text-xs text-slate-600 mt-1">Analogi sehari-hari, konsep dasar, & alur sederhana.</p>
+                </button>
+
+                <button onclick="setDifficultyTier('sedang')" id="btn-tier-sedang" class="tier-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-ocean-400 text-left transition">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-ocean-600">Level 2 • Standar</span>
+                        <i class="fa-solid fa-layer-group text-ocean-500"></i>
+                    </div>
+                    <div class="font-display font-bold text-slate-900">Tingkat Sedang</div>
+                    <p class="text-xs text-slate-600 mt-1">Struktur nefron, istilah biologi, & tabel ringkasan.</p>
+                </button>
+
+                <button onclick="setDifficultyTier('tinggi')" id="btn-tier-tinggi" class="tier-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-purple-400 text-left transition">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Level 3 • Pengayaan</span>
+                        <i class="fa-solid fa-microscope text-purple-600"></i>
+                    </div>
+                    <div class="font-display font-bold text-slate-900">Tingkat Tinggi (HOTS)</div>
+                    <p class="text-xs text-slate-600 mt-1">Mekanisme transpor membran, tekanan hidrostatik, & hormon ADH.</p>
+                </button>
+            </div>
+
+            <!-- Kontainer Konten Materi Dinamis -->
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-slate-200/80 transition-all">
+                
+                <!-- KONTEN LEVEL 1: SEDERHANA -->
+                <div id="content-tier-sederhana" class="tier-content space-y-6">
+                    <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+                        <span class="px-3 py-1 rounded-full bg-bio-100 text-bio-800 text-xs font-bold">Mode: Sederhana & Analogi</span>
+                        <span class="text-xs text-slate-500">Fokus: Memahami Gambaran Besar Pembentukan Urine</span>
+                    </div>
+
+                    <div class="prose max-w-none text-slate-700 space-y-4">
+                        <p class="text-base leading-relaxed">
+                            <strong>Apa itu Ekskresi?</strong> Ekskresi adalah proses pembuangan zat sisa metabolisme yang sudah tidak berguna dan beracun bagi tubuh. Organ utamanya adalah <strong>ginjal</strong> yang berbentuk seperti kacang merah seukuran kepalan tangan.
+                        </p>
+                        <div class="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-2xl">
+                            <h4 class="font-bold text-amber-900 text-sm mb-1"><i class="fa-solid fa-broom mr-1.5"></i> Analogi Membersihkan Kamar</h4>
+                            <p class="text-sm text-amber-800">
+                                Cara kerja ginjal mirip saat kamu merapikan lemari pakaian: <strong>(1)</strong> Kamu mengeluarkan semua isi lemari (<em>Filtrasi</em>), <strong>(2)</strong> Memasukkan kembali baju yang masih bagus dan layak pakai (<em>Reabsorpsi</em>), dan <strong>(3)</strong> Menambahkan sampah lain di kamar ke dalam kantong sampah sebelum dibuang ke luar rumah (<em>Augmentasi</em>).
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 3 Kartu Tahapan Sederhana -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
+                        <div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                            <div class="text-xs font-bold text-emerald-700 uppercase mb-1">Tahap 1 • Penyaringan</div>
+                            <h4 class="font-display font-bold text-lg text-slate-900 mb-2">1. Filtrasi</h4>
+                            <p class="text-sm text-slate-700 mb-3">Darah disaring seperti menyaring santan. Sel darah dan protein berukuran besar ditahan agar tetap di pembuluh darah.</p>
+                            <div class="text-xs bg-white p-2.5 rounded-xl border border-emerald-100">
+                                <strong>Lokasi:</strong> Glomerulus<br>
+                                <strong>Hasil:</strong> Urine Primer
+                            </div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-sky-50/70 border border-sky-200">
+                            <div class="text-xs font-bold text-sky-700 uppercase mb-1">Tahap 2 • Penyerapan Kembali</div>
+                            <h4 class="font-display font-bold text-lg text-slate-900 mb-2">2. Reabsorpsi</h4>
+                            <p class="text-sm text-slate-700 mb-3">Zat yang masih dibutuhkan tubuh seperti <strong>glukosa (gula), asam amino, dan air</strong> diserap kembali ke dalam darah.</p>
+                            <div class="text-xs bg-white p-2.5 rounded-xl border border-sky-100">
+                                <strong>Lokasi:</strong> Tubulus Proksimal<br>
+                                <strong>Hasil:</strong> Urine Sekunder
+                            </div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200">
+                            <div class="text-xs font-bold text-indigo-700 uppercase mb-1">Tahap 3 • Penambahan Sisa</div>
+                            <h4 class="font-display font-bold text-lg text-slate-900 mb-2">3. Augmentasi</h4>
+                            <p class="text-sm text-slate-700 mb-3">Zat sisa yang tidak berguna (kelebihan garam, sisa obat, ion H⁺) ditambahkan ke cairan untuk dibuang keluar tubuh.</p>
+                            <div class="text-xs bg-white p-2.5 rounded-xl border border-indigo-100">
+                                <strong>Lokasi:</strong> Tubulus Distal<br>
+                                <strong>Hasil:</strong> Urine Sesungguhnya
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KONTEN LEVEL 2: SEDANG -->
+                <div id="content-tier-sedang" class="tier-content hidden space-y-6">
+                    <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+                        <span class="px-3 py-1 rounded-full bg-sky-100 text-ocean-900 text-xs font-bold">Mode: Standar Kurikulum</span>
+                        <span class="text-xs text-slate-500">Fokus: Anatomi Nefron & Komposisi Filtrat</span>
+                    </div>
+
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                        Unit fungsional terkecil penyusun ginjal disebut <strong>nefron</strong>. Setiap nefron tersusun atas <strong>Badan Malpighi</strong> (glomerulus dan kapsula Bowman) serta <strong>Saluran Tubulus</strong> (Tubulus Kontortus Proksimal, Lengkung Henle, Tubulus Kontortus Distal, dan Tubulus Kolektivus).
+                    </p>
+
+                    <!-- Tabel Komparasi Standar -->
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-800 font-display">
+                                    <th class="p-3.5 border-b">Tahapan</th>
+                                    <th class="p-3.5 border-b">Tempat Terjadi</th>
+                                    <th class="p-3.5 border-b">Mekanisme Utama</th>
+                                    <th class="p-3.5 border-b">Hasil & Kandungan Utama</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-slate-700">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3.5 font-bold text-bio-700">1. Filtrasi</td>
+                                    <td class="p-3.5">Glomerulus &rarr; Kapsula Bowman</td>
+                                    <td class="p-3.5">Penyaringan darah berdasarkan ukuran molekul; makromolekul (protein & eritrosit) tertahan.</td>
+                                    <td class="p-3.5"><strong>Urine Primer (Filtrat Glomerulus):</strong> Air, glukosa, asam amino, garam mineral, urea.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3.5 font-bold text-ocean-700">2. Reabsorpsi</td>
+                                    <td class="p-3.5">Tubulus Kontortus Proksimal (TKP) & Lengkung Henle</td>
+                                    <td class="p-3.5">Penyerapan kembali 100% glukosa & asam amino secara transpor aktif, serta air secara osmosis.</td>
+                                    <td class="p-3.5"><strong>Urine Sekunder (Filtrat Tubulus):</strong> Air, garam, urea, pigmen empedu (urobilin).</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3.5 font-bold text-indigo-700">3. Augmentasi</td>
+                                    <td class="p-3.5">Tubulus Kontortus Distal (TKD) & Kolektivus</td>
+                                    <td class="p-3.5">Sekresi tubular ion H⁺, K⁺, amonia (NH₃), kreatinin, dan sisa obat dari kapiler peritubular.</td>
+                                    <td class="p-3.5"><strong>Urine Sesungguhnya:</strong> 95% air, urea (2%), ion anorganik, zat warna empedu.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- KONTEN LEVEL 3: TINGKAT TINGGI (HOTS) -->
+                <div id="content-tier-tinggi" class="tier-content hidden space-y-6">
+                    <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+                        <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-900 text-xs font-bold">Mode: Analisis Mendalam (HOTS)</span>
+                        <span class="text-xs text-slate-500">Fokus: Hemodinamika Glomerulus, Countercurrent Multiplier & Regulasi Hormonal</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-700 leading-relaxed">
+                        <div class="p-5 rounded-2xl bg-purple-50/50 border border-purple-200 space-y-2">
+                            <h4 class="font-display font-bold text-purple-950 text-base">1. Dinamika Tekanan Filtrasi Glomerulus</h4>
+                            <p>
+                                Laju Filtrasi Glomerulus (<em>Glomerular Filtration Rate / GFR</em> &approx; 125 mL/menit) terjadi karena <strong>arteriol aferen berdiameter lebih besar daripada arteriol eferen</strong>. Perbedaan diameter ini menciptakan tekanan hidrostatik darah tinggi (~55 mmHg) yang melawan tekanan osmotik koloid plasma (~30 mmHg) dan tekanan kapsula Bowman (~15 mmHg), menghasilkan tekanan filtrasi netto sebesar <strong>+10 mmHg</strong>.
+                            </p>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                            <h4 class="font-display font-bold text-slate-900 text-base">2. Sistem Countercurrent di Lengkung Henle</h4>
+                            <p>
+                                Lengkung Henle menciptakan gradien osmolaritas tinggi di medula ginjal (dari 300 mOsm/L di korteks hingga 1200 mOsm/L di medula dalam). <strong>Segmen desendens</strong> sangat permeabel terhadap air (melalui kanal <em>aquaporin-1</em>) namun impermeabel terhadap NaCl, sedangkan <strong>segmen asendens tebal</strong> memompa aktif Na⁺, K⁺, dan Cl⁻ keluar tanpa diikuti air.
+                            </p>
+                        </div>
+
+                        <div class="md:col-span-2 p-5 rounded-2xl bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200">
+                            <h4 class="font-display font-bold text-indigo-950 text-base mb-1.5">3. Regulasi Osmoregulasi oleh Hormon ADH & Aldosteron</h4>
+                            <p>
+                                Saat tubuh mengalami dehidrasi, osmoreseptor di hipotalamus memicu hipofisis posterior mensekresikan <strong>ADH (Antidiuretic Hormone / Vasopresin)</strong>. ADH berikatan dengan reseptor V2 pada sel prinsipal Tubulus Distal & Kolektivus, memicu penyisipan vesikel <strong>Aquaporin-2</strong> ke membran apikal sehingga permeabilitas air meningkat drastis (urine menjadi pekat dan sedikit). Sementara itu, <strong>Aldosteron</strong> merangsang pompa Na⁺/K⁺-ATPase untuk meningkatkan reabsorpsi Na⁺ dan ekskresi K⁺.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigasi Antar Halaman -->
+                <div class="mt-10 pt-6 border-t border-slate-100 flex items-center justify-between gap-4">
+                    <button type="button" onclick="navigateToPage('pendahuluan')" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> Sebelumnya: Pendahuluan
+                    </button>
+                    <button type="button" onclick="navigateToPage('pendalaman')" class="px-6 py-3 rounded-xl bg-bio-600 hover:bg-bio-500 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                        <span>Lanjut: Lab Gaya Belajar (V-A-K)</span> <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- HALAMAN 3: PENDALAMAN MATERI GAYA BELAJAR (V - A - K)                 -->
+        <!-- ===================================================================== -->
+        <section id="page-pendalaman" class="app-page hidden">
+            <div class="text-center max-w-3xl mx-auto mb-8">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-3 py-1 rounded-full">Halaman 03 • Diferensiasi Proses</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-2">Laboratorium Gaya Belajar (V - A - K)</h2>
+                <p class="text-slate-600 mt-2 text-sm sm:text-base">
+                    Setiap siswa memiliki cara unik dalam menyerap informasi. Pilih tab gaya belajar di bawah ini—atau coba ketiganya untuk pemahaman maksimal!
+                </p>
+            </div>
+
+            <!-- Tab Navigasi VAK -->
+            <div class="flex flex-wrap justify-center gap-3 mb-8">
+                <button onclick="switchVAK('visual')" id="tab-vak-visual" class="vak-tab px-6 py-3.5 rounded-2xl font-display font-bold text-sm sm:text-base bg-bio-600 text-white shadow-lg shadow-bio-600/25 flex items-center gap-2.5 transition">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>Gaya Visual (Diagram & Animasi)</span>
+                </button>
+                <button onclick="switchVAK('auditori')" id="tab-vak-auditori" class="vak-tab px-6 py-3.5 rounded-2xl font-display font-bold text-sm sm:text-base bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 flex items-center gap-2.5 transition">
+                    <i class="fa-solid fa-headphones"></i>
+                    <span>Gaya Auditori (Narasi & Irama)</span>
+                </button>
+                <button onclick="switchVAK('kinestetik')" id="tab-vak-kinestetik" class="vak-tab px-6 py-3.5 rounded-2xl font-display font-bold text-sm sm:text-base bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 flex items-center gap-2.5 transition">
+                    <i class="fa-solid fa-hand-pointer"></i>
+                    <span>Gaya Kinestetik (Simulasi Lab)</span>
+                </button>
+            </div>
+
+            <!-- KONTEN VAK 1: VISUAL (PETA INTERAKTIF NEFRON & ANIMASI PARTIKEL) -->
+            <div id="panel-vak-visual" class="vak-panel bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col lg:flex-row gap-8 items-center">
+                    <!-- Area Visualisasi SVG Nefron Interaktif -->
+                    <div class="w-full lg:w-7/12 bg-slate-900 rounded-2xl p-4 sm:p-6 text-white relative overflow-hidden">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs font-semibold text-bio-300 uppercase tracking-wider">Klik Bagian Nefron untuk Inspeksi</span>
+                            <button onclick="toggleFlowAnimation()" id="btn-anim-flow" class="text-xs bg-bio-500 hover:bg-bio-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg transition">
+                                <i class="fa-solid fa-play mr-1"></i> Jalankan Aliran Filtrat
+                            </button>
+                        </div>
+
+                        <svg id="nephron-svg" viewBox="0 0 500 300" class="w-full h-auto select-none">
+                            <!-- Kapsula Bowman -->
+                            <path id="part-bowman" onclick="inspectNephron('filtrasi')" class="cursor-pointer hover:opacity-80 transition"
+                                d="M 90 50 C 45 50, 45 125, 90 125 C 115 125, 125 105, 125 88 C 125 70, 115 50, 90 50 Z"
+                                fill="#fde047" stroke="#eab308" stroke-width="3"/>
+                            <!-- Glomerulus (Gulungan Kapiler Merah) -->
+                            <path id="part-glomerulus" onclick="inspectNephron('filtrasi')" class="cursor-pointer hover:scale-105 origin-center transition"
+                                d="M 65 88 C 65 68, 95 68, 95 88 C 95 108, 65 108, 65 88 M 75 75 C 95 75, 95 100, 75 100"
+                                fill="none" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>
+
+                            <!-- Tubulus Kontortus Proksimal (TKP) -->
+                            <path id="part-tkp" onclick="inspectNephron('reabsorpsi')" class="cursor-pointer hover:stroke-emerald-300 transition"
+                                d="M 125 88 Q 155 55 180 88 T 235 88"
+                                fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round"/>
+
+                            <!-- Lengkung Henle -->
+                            <path id="part-henle" onclick="inspectNephron('henle')" class="cursor-pointer hover:stroke-cyan-300 transition"
+                                d="M 235 88 L 235 235 Q 235 265 265 265 Q 295 265 295 235 L 295 95"
+                                fill="none" stroke="#06b6d4" stroke-width="12" stroke-linecap="round"/>
+
+                            <!-- Tubulus Kontortus Distal (TKD) -->
+                            <path id="part-tkd" onclick="inspectNephron('augmentasi')" class="cursor-pointer hover:stroke-indigo-300 transition"
+                                d="M 295 95 Q 325 60 355 95 T 410 95"
+                                fill="none" stroke="#6366f1" stroke-width="14" stroke-linecap="round"/>
+
+                            <!-- Tubulus Kolektivus -->
+                            <path id="part-kolektivus" onclick="inspectNephron('kolektivus')" class="cursor-pointer hover:stroke-amber-200 transition"
+                                d="M 410 55 L 410 265"
+                                fill="none" stroke="#f59e0b" stroke-width="16" stroke-linecap="round"/>
+
+                            <!-- Partikel Animasi Filtrat -->
+                            <circle id="filtrate-dot" cx="80" cy="88" r="5" fill="#ffffff" class="hidden shadow-lg"/>
+
+                            <!-- Label -->
+                            <g class="text-[11px] font-bold fill-slate-200 pointer-events-none">
+                                <text x="38" y="38" fill="#fde047">1. Glomerulus & Bowman</text>
+                                <text x="145" y="48" fill="#6ee7b7">2. Tubulus Proksimal</text>
+                                <text x="180" y="285" fill="#67e8f9">3. Lengkung Henle</text>
+                                <text x="305" y="48" fill="#a5b4fc">4. Tubulus Distal</text>
+                                <text x="424" y="165" fill="#fcd34d">5. Kolektivus</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Panel Penjelasan Visual -->
+                    <div class="w-full lg:w-5/12 space-y-4">
+                        <div class="inline-flex items-center gap-2 text-xs font-bold text-bio-700 bg-bio-50 px-3 py-1 rounded-full">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Kartu Inspeksi Visual
+                        </div>
+                        <h3 id="visual-info-title" class="font-display text-xl font-bold text-slate-900">1. Badan Malpighi (Glomerulus & Kapsula Bowman)</h3>
+                        <p id="visual-info-desc" class="text-slate-600 text-sm leading-relaxed">
+                            Klik bagian berwarna pada diagram nefron di samping untuk melihat proses spesifik, kode warna zat yang berpindah, dan hasil produknya.
+                        </p>
+                        <div id="visual-info-badge" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                            <div class="flex justify-between"><span class="text-slate-500">Proses Utama:</span> <span class="font-bold text-slate-800">Filtrasi (Penyaringan Darah)</span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">Zat Diteruskan:</span> <span class="font-bold text-emerald-700">Air, Glukosa, Asam Amino, Urea</span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">Zat Ditahan:</span> <span class="font-bold text-rose-600">Sel Darah Merah & Protein Plasma</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KONTEN VAK 2: AUDITORI (PODCAST INTERAKTIF & JEMBATAN KELEDAI MUSIKAL) -->
+            <div id="panel-vak-auditori" class="vak-panel hidden bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-6 space-y-5">
+                        <span class="inline-flex items-center gap-2 text-xs font-bold text-ocean-700 bg-sky-50 px-3 py-1 rounded-full">
+                            <i class="fa-solid fa-volume-high"></i> Audio Narasi & Mnemonik Ritmis
+                        </span>
+                        <h3 class="font-display text-2xl font-bold text-slate-900">Dengarkan Penjelasan Guru & Irama Hafalan</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            Siswa auditori belajar paling efektif melalui suara, diskusi lisan, dan irama. Gunakan pemutar narasi suara otomatis di bawah ini untuk mendengarkan rangkuman konsep serta irama jembatan keledai.
+                        </p>
+
+                        <!-- Kontrol Text-to-Speech Bahasa Indonesia -->
+                        <div class="p-5 rounded-2xl bg-gradient-to-br from-slate-900 to-ocean-900 text-white space-y-4 shadow-lg">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div id="audio-wave" class="w-10 h-10 rounded-full bg-ocean-500 flex items-center justify-center">
+                                        <i class="fa-solid fa-podcast text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-display font-bold text-sm">Audio Kuliah Mikro: Nefron</div>
+                                        <div id="audio-status" class="text-xs text-sky-300">Siap diputar</div>
+                                    </div>
+                                </div>
+                                <span class="text-xs bg-white/10 px-2.5 py-1 rounded-full">Bahasa Indonesia</span>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="playAudioLesson('ringkasan')" class="flex-1 py-2.5 px-4 rounded-xl bg-ocean-500 hover:bg-ocean-400 text-white font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-play"></i> Putar Ringkasan Materi
+                                </button>
+                                <button onclick="playAudioLesson('jembatan')" class="flex-1 py-2.5 px-4 rounded-xl bg-bio-500 hover:bg-bio-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-music"></i> Putar Jembatan Keledai
+                                </button>
+                                <button onclick="stopAudioLesson()" class="py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm transition">
+                                    <i class="fa-solid fa-stop"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transkrip & Mnemonik Auditori -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200">
+                            <h4 class="font-display font-bold text-amber-950 text-base mb-2">
+                                <i class="fa-solid fa-guitar mr-1.5 text-amber-600"></i> Jembatan Keledai (Ucapkan dengan Berirama!):
+                            </h4>
+                            <ul class="space-y-2 text-sm text-amber-900 font-medium">
+                                <li class="p-2.5 bg-white/80 rounded-xl">🎵 <strong>"FIL - GLO - PRI"</strong> &rarr; <strong>Fil</strong>trasi di <strong>Glo</strong>merulus hasilkan Urine <strong>Pri</strong>mer!</li>
+                                <li class="p-2.5 bg-white/80 rounded-xl">🎵 <strong>"RE - PRO - SEK"</strong> &rarr; <strong>Re</strong>absorpsi di <strong>Pro</strong>ksimal hasilkan Urine <strong>Sek</strong>under!</li>
+                                <li class="p-2.5 bg-white/80 rounded-xl">🎵 <strong>"AUG - DIS - SES"</strong> &rarr; <strong>Aug</strong>mentasi di <strong>Dis</strong>tal hasilkan Urine <strong>Ses</strong>ungguhnya!</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            <strong>Tips Belajar Auditori:</strong> Coba jelaskan kembali ketiga singkatan di atas dengan suara lantang kepada teman sebangkumu tanpa melihat layar!
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KONTEN VAK 3: KINESTETIK (SIMULASI LAB VIRTUAL & INTERAKSI) -->
+            <div id="panel-vak-kinestetik" class="vak-panel hidden bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+                <div class="mb-6">
+                    <span class="inline-flex items-center gap-2 text-xs font-bold text-purple-700 bg-purple-50 px-3 py-1 rounded-full">
+                        <i class="fa-solid fa-sliders"></i> Eksperimen Virtual Interaktif
+                    </span>
+                    <h3 class="font-display text-2xl font-bold text-slate-900 mt-2">Simulasi Homeostasis Ginjal & Kondisi Tubuh</h3>
+                    <p class="text-slate-600 text-sm mt-1">
+                        Ubah variabel asupan air, aktivitas olahraga, dan kadar glukosa darah di bawah ini untuk mengamati bagaimana ginjal dan hormon ADH merespons secara langsung!
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Panel Kontrol Sliders -->
+                    <div class="lg:col-span-6 space-y-5 bg-slate-50 p-5 sm:p-6 rounded-2xl border border-slate-200">
+                        <!-- Slider 1: Asupan Air -->
+                        <div>
+                            <div class="flex justify-between text-sm font-bold text-slate-800 mb-1.5">
+                                <span><i class="fa-solid fa-glass-water text-sky-500 mr-1.5"></i> Asupan Air Minum</span>
+                                <span id="sim-water-val" class="text-sky-600">Normal (2.0 Liter)</span>
+                            </div>
+                            <input type="range" id="sim-water" min="1" max="3" value="2" step="1" oninput="updateKidneySimulation()" class="w-full accent-sky-600 cursor-pointer">
+                            <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                                <span>Dehidrasi (0.5 L)</span>
+                                <span>Normal (2.0 L)</span>
+                                <span>Berlebih (4.0 L)</span>
+                            </div>
+                        </div>
+
+                        <!-- Slider 2: Kadar Glukosa Darah -->
+                        <div>
+                            <div class="flex justify-between text-sm font-bold text-slate-800 mb-1.5">
+                                <span><i class="fa-solid fa-cubes-stacked text-amber-500 mr-1.5"></i> Kadar Glukosa Darah</span>
+                                <span id="sim-glucose-val" class="text-emerald-600">Normal (95 mg/dL)</span>
+                            </div>
+                            <input type="range" id="sim-glucose" min="1" max="2" value="1" step="1" oninput="updateKidneySimulation()" class="w-full accent-amber-500 cursor-pointer">
+                            <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                                <span>Normal (&lt;140 mg/dL)</span>
+                                <span>Sangat Tinggi (&gt;250 mg/dL / Diabetes)</span>
+                            </div>
+                        </div>
+
+                        <!-- Toggle 3: Integritas Glomerulus -->
+                        <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
+                            <div>
+                                <div class="text-sm font-bold text-slate-800">Membran Filtrasi Glomerulus</div>
+                                <div class="text-xs text-slate-500">Simulasikan kerusakan membran penyaring</div>
+                            </div>
+                            <button id="sim-membrane-btn" onclick="toggleMembraneHealth()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow transition">
+                                Kondisi: Sehat
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hasil Output Tabung Reaksi Urine Real-Time -->
+                    <div class="lg:col-span-6 bg-slate-900 text-white rounded-2xl p-6 flex flex-col sm:flex-row items-center gap-6">
+                        <!-- Visualisasi Gelas Ukur Urine -->
+                        <div class="flex flex-col items-center shrink-0">
+                            <div class="w-24 h-44 rounded-b-2xl border-4 border-t-0 border-slate-400 relative overflow-hidden bg-slate-800 flex items-end">
+                                <div id="urine-liquid" class="w-full transition-all duration-500 bg-amber-300" style="height: 55%;"></div>
+                            </div>
+                            <span class="text-xs text-slate-400 mt-2 font-semibold">Sampel Urine Akhir</span>
+                        </div>
+
+                        <!-- Parameter Fisiologis -->
+                        <div class="flex-1 space-y-3 w-full">
+                            <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+                                <span class="text-xs text-slate-400">Sekresi Hormon ADH:</span>
+                                <span id="out-adh" class="text-sm font-bold text-cyan-300">Sedang (Seimbang)</span>
+                            </div>
+                            <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+                                <span class="text-xs text-slate-400">Volume & Warna Urine:</span>
+                                <span id="out-vol" class="text-sm font-bold text-amber-300">1.5 L • Kuning Jerami</span>
+                            </div>
+                            <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+                                <span class="text-xs text-slate-400">Kandungan Glukosa:</span>
+                                <span id="out-glu" class="text-sm font-bold text-emerald-400">Negatif (0 mg/dL)</span>
+                            </div>
+                            <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+                                <span class="text-xs text-slate-400">Kandungan Protein:</span>
+                                <span id="out-pro" class="text-sm font-bold text-emerald-400">Negatif (Tertahan)</span>
+                            </div>
+                            <div id="out-diagnosis" class="p-3 rounded-xl bg-white/10 text-xs text-slate-200 leading-relaxed">
+                                <strong>Analisis Fisiologis:</strong> Ginjal bekerja optimal menjaga homeostasis cairan tubuh.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigasi Antar Halaman -->
+            <div class="mt-8 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 flex items-center justify-between gap-4">
+                <button type="button" onclick="navigateToPage('materi')" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i> Sebelumnya: Materi
+                </button>
+                <button type="button" onclick="navigateToPage('latihan')" class="px-6 py-3 rounded-xl bg-bio-600 hover:bg-bio-500 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                    <span>Lanjut: Latihan Soal</span> <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- HALAMAN 4: LATIHAN SOAL INTERAKTIF DENGAN UMPAN BALIK LANGSUNG        -->
+        <!-- ===================================================================== -->
+        <section id="page-latihan" class="app-page hidden">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-6 mb-8">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full">Halaman 04 • Evaluasi Formatif</span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-2">Latihan Soal Interaktif</h2>
+                    </div>
+                    <div class="bg-slate-900 text-white px-5 py-2.5 rounded-2xl flex items-center gap-3 self-start">
+                        <span class="text-xs text-slate-300">Skor Kamu:</span>
+                        <span id="quiz-score-badge" class="font-display font-extrabold text-xl text-bio-400">0 / 100</span>
+                    </div>
+                </div>
+
+                <!-- Kontainer Daftar Soal -->
+                <div id="quiz-container" class="space-y-8"></div>
+
+                <div class="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                    <button type="button" onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                        <i class="fa-solid fa-rotate-right mr-1.5"></i> Ulangi Latihan
+                    </button>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="navigateToPage('pendalaman')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Sebelumnya
+                        </button>
+                        <button type="button" onclick="navigateToPage('studi-kasus')" class="px-6 py-2.5 rounded-xl bg-bio-600 hover:bg-bio-500 text-white font-bold text-sm shadow-md transition">
+                            Lanjut: Studi Kasus <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- HALAMAN 5: STUDI KASUS KLINIS (PROBLEM-BASED LEARNING)                -->
+        <!-- ===================================================================== -->
+        <section id="page-studi-kasus" class="app-page hidden">
+            <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-6 sm:p-10 shadow-xl">
+                <div class="max-w-3xl mb-8">
+                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-300 bg-cyan-950/80 border border-cyan-700/50 px-3 py-1 rounded-full">Halaman 05 • Problem-Based Learning</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold mt-3">Studi Kasus Klinis: Detektif Laboratorium</h2>
+                    <p class="text-slate-300 text-sm sm:text-base mt-2">
+                        Seorang pasien laki-laki berusia 48 tahun datang ke rumah sakit dengan keluhan sering buang air kecil pada malam hari (poliuria), cepat haus (polidipsia), dan berat badan menurun. Dokter melakukan uji laboratorium terhadap sampel urinenya.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    <!-- Tabel Data Hasil Uji Lab -->
+                    <div class="lg:col-span-6 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5">
+                        <h3 class="font-display font-bold text-base text-bio-300 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-file-medical"></i> Laporan Hasil Urinalisis Pasien Tn. R
+                        </h3>
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead>
+                                <tr class="border-b border-white/20 text-slate-300">
+                                    <th class="py-2.5">Indikator Uji</th>
+                                    <th class="py-2.5">Reagen</th>
+                                    <th class="py-2.5">Hasil Pasien</th>
+                                    <th class="py-2.5">Nilai Normal</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/10">
+                                <tr>
+                                    <td class="py-3 font-semibold">Glukosa</td>
+                                    <td class="py-3 text-slate-300">Benedict</td>
+                                    <td class="py-3 font-bold text-rose-400">Merah Bata (+++)</td>
+                                    <td class="py-3 text-emerald-300">Biru (Negatif)</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 font-semibold">Protein (Albumin)</td>
+                                    <td class="py-3 text-slate-300">Biuret</td>
+                                    <td class="py-3 font-bold text-emerald-300">Biru Muda (-)</td>
+                                    <td class="py-3 text-emerald-300">Biru Muda (-)</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 font-semibold">pH Urine</td>
+                                    <td class="py-3 text-slate-300">pH Meter</td>
+                                    <td class="py-3 font-bold text-slate-200">6.0</td>
+                                    <td class="py-3 text-slate-300">4.5 – 8.0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Form Analisis Siswa -->
+                    <div class="lg:col-span-6 space-y-4 bg-white/5 border border-white/15 rounded-2xl p-5">
+                        <h3 class="font-display font-bold text-base text-white">Analisis & Diagnosis Kamu:</h3>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1.5">1. Kelainan apa yang dialami pasien berdasarkan hasil uji Benedict?</label>
+                            <select id="case-diagnosis" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-600 text-white text-sm focus:outline-none focus:border-bio-400">
+                                <option value="">-- Pilih Diagnosis --</option>
+                                <option value="albuminuria">Albuminuria (Kerusakan Glomerulus)</option>
+                                <option value="diabetes_mellitus">Diabetes Mellitus / Glikosuria</option>
+                                <option value="diabetes_insipidus">Diabetes Insipidus (Kekurangan ADH)</option>
+                                <option value="nefritis">Nefritis (Infeksi Bakteri Streptococcus)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1.5">2. Jelaskan mengapa glukosa dapat ditemukan dalam urine akhir pasien (kaitkan dengan tahap pembentukan urine):</label>
+                            <textarea id="case-reasoning" rows="3" placeholder="Tuliskan penalaran biologismu di sini..." class="w-full p-3 rounded-xl bg-slate-800 border border-slate-600 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-bio-400"></textarea>
+                        </div>
+
+                        <button onclick="evaluateCaseStudy()" class="w-full py-3 rounded-xl bg-bio-500 hover:bg-bio-400 text-slate-950 font-bold text-sm transition shadow-lg">
+                            Verifikasi Analisis Klinis
+                        </button>
+
+                        <!-- Umpan Balik Studi Kasus -->
+                        <div id="case-feedback" class="hidden p-4 rounded-xl bg-emerald-950/90 border border-emerald-500/50 text-xs sm:text-sm text-emerald-100 leading-relaxed"></div>
+                    </div>
+                </div>
+
+                <!-- Navigasi Antar Halaman -->
+                <div class="mt-10 pt-6 border-t border-white/15 flex items-center justify-between gap-4">
+                    <button type="button" onclick="navigateToPage('latihan')" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> Sebelumnya: Latihan Soal
+                    </button>
+                    <button type="button" onclick="navigateToPage('refleksi')" class="px-6 py-3 rounded-xl bg-bio-500 hover:bg-bio-400 text-slate-950 font-bold text-sm shadow-md transition flex items-center gap-2">
+                        <span>Lanjut: Refleksi Diri</span> <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- HALAMAN 6: REFLEKSI PEMBELAJARAN                                      -->
+        <!-- ===================================================================== -->
+        <section id="page-refleksi" class="app-page hidden">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-slate-200/80">
+                <div class="max-w-3xl mb-8">
+                    <span class="text-xs font-bold uppercase tracking-wider text-bio-600 bg-bio-50 px-3 py-1 rounded-full">Halaman 06 • Metakognisi</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-2">Refleksi Diri Pembelajaran</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">
+                        Luangkan waktu sejenak untuk merefleksikan pemahamanmu dan bagaimana cara belajar yang paling efektif bagimu hari ini.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-800 mb-2">1. Seberapa paham kamu tentang mekanisme pembentukan urine di nefron?</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="selectReflectionMood(this, 'Perlu Bimbingan')" class="mood-btn p-3 rounded-xl border border-slate-200 text-center hover:bg-slate-50 transition">
+                                    <div class="text-2xl mb-1">🤔</div>
+                                    <div class="text-xs font-semibold text-slate-700">Masih Bingung</div>
+                                </button>
+                                <button type="button" onclick="selectReflectionMood(this, 'Cukup Paham')" class="mood-btn p-3 rounded-xl border border-slate-200 text-center hover:bg-slate-50 transition">
+                                    <div class="text-2xl mb-1">🙂</div>
+                                    <div class="text-xs font-semibold text-slate-700">Cukup Paham</div>
+                                </button>
+                                <button type="button" onclick="selectReflectionMood(this, 'Sangat Menguasai')" class="mood-btn p-3 rounded-xl border border-slate-200 text-center hover:bg-slate-50 transition">
+                                    <div class="text-2xl mb-1">🤩</div>
+                                    <div class="text-xs font-semibold text-slate-700">Sangat Paham</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-800 mb-1.5">2. Gaya belajar mana yang paling membantumu hari ini?</label>
+                            <select id="ref-style" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-bio-500">
+                                <option value="Visual (Diagram & Animasi Nefron)">Visual (Diagram & Animasi Nefron)</option>
+                                <option value="Auditori (Narasi Audio & Jembatan Keledai)">Auditori (Narasi Audio & Jembatan Keledai)</option>
+                                <option value="Kinestetik (Simulasi Homeostasis Ginjal)">Kinestetik (Simulasi Homeostasis Ginjal)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-800 mb-1.5">3. Tuliskan 1 hal baru yang kamu pelajari & 1 kebiasaan sehat untuk menjaga ginjalmu:</label>
+                            <textarea id="ref-note" rows="4" placeholder="Contoh: Saya baru tahu glukosa diserap kembali 100% di tubulus proksimal. Mulai hari ini saya akan rutin minum air putih 8 gelas sehari..." class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-bio-500"></textarea>
+                        </div>
+
+                        <button onclick="generateReflectionSummary()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check-circle text-bio-400"></i> Simpan & Cetak Ringkasan Refleksi
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kartu Ringkasan Hasil Refleksi Siswa -->
+                <div id="reflection-card" class="hidden mt-8 p-6 rounded-2xl bg-gradient-to-r from-bio-50 to-emerald-50 border border-bio-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase text-bio-700">Kartu Capaian Belajar Siswa</span>
+                            <h4 id="ref-card-name" class="font-display font-bold text-lg text-slate-900 mt-0.5">Siswa Hebat</h4>
+                            <p id="ref-card-body" class="text-sm text-slate-700 mt-1"></p>
+                        </div>
+                        <button onclick="copyReflectionText()" class="px-4 py-2.5 rounded-xl bg-white border border-bio-300 text-bio-800 font-bold text-xs hover:bg-bio-100 transition shrink-0">
+                            <i class="fa-regular fa-copy mr-1"></i> Salin Laporan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigasi Antar Halaman -->
+                <div class="mt-10 pt-6 border-t border-slate-100 flex items-center justify-between gap-4">
+                    <button type="button" onclick="navigateToPage('studi-kasus')" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> Sebelumnya: Studi Kasus
+                    </button>
+                    <button type="button" onclick="navigateToPage('penutup')" class="px-6 py-3 rounded-xl bg-bio-600 hover:bg-bio-500 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                        <span>Lanjut: Penutup & Referensi</span> <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- HALAMAN 7: PENUTUP: REFERENSI ILMIAH & IDENTITAS PENGEMBANG           -->
+        <!-- ===================================================================== -->
+        <footer id="page-penutup" class="app-page hidden">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-slate-200/80">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                    <!-- Kolom Referensi -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Halaman 07 • Penutup & Pustaka</span>
+                        <h3 class="font-display text-2xl font-bold text-slate-900">Daftar Referensi Ilmiah</h3>
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 list-disc pl-5 leading-relaxed">
+                            <li>
+                                <strong>Campbell, N. A., Urry, L. A., Cain, M. L., Wasserman, S. A., Minorsky, P. V., & Reece, J. B.</strong> (2020). <em>Biology: A Global Approach</em> (12th ed.). Pearson Education. (Bab 44: Osmoregulation and Excretion).
+                            </li>
+                            <li>
+                                <strong>Tortora, G. J., & Derrickson, B. H.</strong> (2018). <em>Principles of Anatomy and Physiology</em> (15th ed.). John Wiley & Sons. (Chapter 26: The Urinary System).
+                            </li>
+                            <li>
+                                <strong>Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi RI.</strong> (2022). <em>Buku Panduan Guru & Siswa Biologi untuk SMA/MA Kelas XI (Kurikulum Merdeka)</em>. Pusat Perbukuan BSKAP.
+                            </li>
+                            <li>
+                                <strong>Tomlinson, C. A.</strong> (2017). <em>How to Differentiate Instruction in Academically Diverse Classrooms</em> (3rd ed.). ASCD.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Kolom Identitas Pengembang -->
+                    <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-6 border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-3.5 mb-4">
+                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-bio-600 to-ocean-600 text-white flex items-center justify-center font-display font-bold text-xl shadow-md shrink-0">
+                                    SF
+                                </div>
+                                <div>
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-bio-700 bg-bio-100 px-2.5 py-0.5 rounded-full">Identitas Pengembang</span>
+                                    <h4 class="font-display font-bold text-lg text-slate-900 mt-1">Sari Fauziah, S.Pd</h4>
+                                    <p class="text-xs text-slate-700 font-semibold">Guru Mata Pelajaran Biologi Kelas XI</p>
+                                    <p class="text-xs text-bio-700 font-medium"><i class="fa-solid fa-school mr-1"></i> SMAN 2 Dusun Utara</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                                Media pembelajaran interaktif (MPI) mata pelajaran <strong>Biologi Kelas XI</strong> ini dikembangkan oleh <strong>Sari Fauziah, S.Pd</strong> (SMAN 2 Dusun Utara) dengan pendekatan <em>Universal Design for Learning (UDL)</em> dan pembelajaran berdiferensiasi untuk memfasilitasi keberagaman kesiapan serta profil belajar peserta didik.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                            <span>Lisensi: CC BY-NC-SA 4.0 (Edukasi)</span>
+                            <span>Versi 2026.2</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigasi Antar Halaman -->
+                <div class="mt-10 pt-6 border-t border-slate-100 flex items-center justify-between gap-4">
+                    <button type="button" onclick="navigateToPage('refleksi')" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> Sebelumnya: Refleksi
+                    </button>
+                    <button type="button" onclick="navigateToPage('sampul')" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                        <i class="fa-solid fa-house"></i> <span>Kembali ke Halaman Sampul</span>
+                    </button>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- LOGIKA JAVASCRIPT INTERAKTIF                                          -->
+    <!-- ===================================================================== -->
+    <script>
+        // --- State Global Aplikasi ---
+        const appState = {
+            currentPage: 'sampul',
+            studentName: 'Peserta Didik',
+            tierVisited: new Set(['sederhana']),
+            vakVisited: new Set(['visual']),
+            quizAnswered: {},
+            quizScore: 0,
+            caseSolved: false,
+            reflectionDone: false,
+            reflectionMood: 'Cukup Paham',
+            membraneHealthy: true,
+            flowInterval: null
+        };
+
+        // --- Sistem Navigasi Berbasis Halaman (SPA Router) ---
+        function navigateToPage(pageId) {
+            appState.currentPage = pageId;
+
+            // Sembunyikan semua halaman
+            document.querySelectorAll('.app-page').forEach(el => {
+                el.classList.add('hidden');
+            });
+
+            const pagesWrapper = document.getElementById('pages-wrapper');
+            if (pageId === 'sampul') {
+                pagesWrapper.classList.add('hidden');
+                document.getElementById('page-sampul').classList.remove('hidden');
+            } else {
+                pagesWrapper.classList.remove('hidden');
+                const targetPage = document.getElementById(`page-${pageId}`);
+                if (targetPage) {
+                    targetPage.classList.remove('hidden');
+                }
+            }
+
+            // Perbarui status tombol aktif di menu navigasi atas & mobile
+            document.querySelectorAll('.nav-page-btn').forEach(btn => {
+                if (btn.getAttribute('data-nav') === pageId) {
+                    btn.classList.add('bg-bio-50', 'text-bio-700');
+                    btn.classList.remove('text-slate-600', 'text-slate-700');
+                } else {
+                    btn.classList.remove('bg-bio-50', 'text-bio-700');
+                    btn.classList.add('text-slate-600');
+                }
+            });
+
+            // Tutup menu mobile jika sedang terbuka
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileMenu) mobileMenu.classList.add('hidden');
+
+            // Gulir ke paling atas layar agar halaman baru langsung terlihat penuh
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- Sistem Notifikasi Toast Pengganti Alert ---
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-600 text-white border-emerald-400',
+                warning: 'bg-amber-500 text-slate-950 border-amber-300',
+                info: 'bg-slate-800 text-white border-slate-600'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                warning: 'fa-triangle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- Efek Suara Ringan Menggunakan Tone.js ---
+        function playFeedbackTone(isCorrect) {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    const synth = new Tone.Synth().toDestination();
+                    if (isCorrect) {
+                        synth.triggerAttackRelease("C5", "16n");
+                        setTimeout(() => synth.triggerAttackRelease("E5", "16n"), 90);
+                    } else {
+                        synth.triggerAttackRelease("A3", "8n");
+                    }
+                }
+            } catch (e) {
+                // Abaikan jika audio context belum diizinkan browser
+            }
+        }
+
+        // --- Update Indikator Progres Belajar ---
+        function updateProgress() {
+            let points = 0;
+            if (appState.tierVisited.size >= 1) points += 20;
+            if (appState.vakVisited.size >= 2) points += 20;
+            const answeredCount = Object.keys(appState.quizAnswered).length;
+            points += Math.min(30, answeredCount * 6);
+            if (appState.caseSolved) points += 15;
+            if (appState.reflectionDone) points += 15;
+
+            const pct = Math.min(100, points);
+            document.getElementById('nav-progress-text').textContent = `${pct}%`;
+        }
+
+        // --- Simpan Nama Siswa ---
+        function saveStudentName() {
+            const input = document.getElementById('student-name-input').value.trim();
+            if (!input) {
+                showToast('Silakan ketik namamu terlebih dahulu.', 'warning');
+                return;
+            }
+            appState.studentName = input;
+            showToast(`Halo ${input}! Selamat belajar biologi interaktif.`, 'success');
+        }
+
+        // --- Inspeksi Anatomi Ginjal Makroskopis pada Sampul ---
+        const kidneyPartsData = {
+            kapsula: {
+                title: 'Kapsula Fibrosa',
+                desc: 'Selaput jaringan ikat tipis dan kuat yang membungkus permukaan luar ginjal untuk melindungi dari benturan fisik dan mencegah penyebaran infeksi.'
+            },
+            korteks: {
+                title: 'Korteks Renalis (Kulit Ginjal)',
+                desc: 'Lapisan luar ginjal tempat ditemukannya Badan Malpighi (glomerulus & kapsula Bowman) serta tubulus proksimal dan distal untuk proses filtrasi dan reabsorpsi.'
+            },
+            medula: {
+                title: 'Medula Renalis (Sumsum / Piramida Ginjal)',
+                desc: 'Bagian tengah ginjal yang berbentuk kerucut (piramida). Berisi lengkung Henle dan tubulus kolektivus yang berperan memekatkan urine.'
+            },
+            pelvis: {
+                title: 'Pelvis Renalis & Kaliks',
+                desc: 'Rongga penampung urine di pusat ginjal. Kaliks minor dan mayor mengumpulkan tetesan urine dari ujung piramida ginjal lalu mengalirkannya ke pelvis.'
+            },
+            arteri: {
+                title: 'Arteri Renalis',
+                desc: 'Pembuluh darah yang membawa darah kaya oksigen dan limbah metabolisme (urea, kelebihan garam) dari aorta menuju ginjal untuk disaring.'
+            },
+            vena: {
+                title: 'Vena Renalis',
+                desc: 'Pembuluh darah yang membawa darah bersih (telah bebas dari limbah urea) keluar dari ginjal kembali menuju vena kava inferior dan jantung.'
+            },
+            ureter: {
+                title: 'Ureter',
+                desc: 'Saluran berotot polos yang mengalirkan urine sesungguhnya dari pelvis renalis menuju kandung kemih (vesika urinaria) melalui gerak peristaltik.'
+            }
+        };
+
+        function inspectKidneyPart(partKey) {
+            const part = kidneyPartsData[partKey];
+            const infoBox = document.getElementById('kidney-part-info');
+            if (!part || !infoBox) return;
+            infoBox.innerHTML = `<span class="font-bold text-bio-300"><i class="fa-solid fa-circle-info mr-1"></i> ${part.title}:</span> ${part.desc}`;
+        }
+
+        // --- Toggle Menu Mobile ---
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.add('hidden');
+            });
+        });
+
+        // --- 1. Diferensiasi Konten (Sederhana - Sedang - Tinggi) ---
+        function setDifficultyTier(tier) {
+            appState.tierVisited.add(tier);
+            updateProgress();
+
+            // Reset gaya tombol
+            document.querySelectorAll('.tier-btn').forEach(btn => {
+                btn.classList.remove('border-bio-600', 'bg-bio-50', 'border-ocean-600', 'bg-sky-50', 'border-purple-600', 'bg-purple-50', 'shadow-sm');
+                btn.classList.add('border-slate-200', 'bg-white');
+            });
+
+            const activeBtn = document.getElementById(`btn-tier-${tier}`);
+            activeBtn.classList.remove('border-slate-200', 'bg-white');
+            if (tier === 'sederhana') activeBtn.classList.add('border-bio-600', 'bg-bio-50', 'shadow-sm');
+            if (tier === 'sedang') activeBtn.classList.add('border-ocean-600', 'bg-sky-50', 'shadow-sm');
+            if (tier === 'tinggi') activeBtn.classList.add('border-purple-600', 'bg-purple-50', 'shadow-sm');
+
+            // Tampilkan konten terkait
+            document.querySelectorAll('.tier-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`content-tier-${tier}`).classList.remove('hidden');
+        }
+
+        // --- 2. Diferensiasi Gaya Belajar (V - A - K) ---
+        function switchVAK(mode) {
+            appState.vakVisited.add(mode);
+            updateProgress();
+
+            document.querySelectorAll('.vak-tab').forEach(tab => {
+                tab.classList.remove('bg-bio-600', 'bg-ocean-600', 'bg-purple-600', 'text-white', 'shadow-lg');
+                tab.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+            });
+
+            const activeTab = document.getElementById(`tab-vak-${mode}`);
+            activeTab.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+            if (mode === 'visual') activeTab.classList.add('bg-bio-600', 'text-white', 'shadow-lg');
+            if (mode === 'auditori') activeTab.classList.add('bg-ocean-600', 'text-white', 'shadow-lg');
+            if (mode === 'kinestetik') activeTab.classList.add('bg-purple-600', 'text-white', 'shadow-lg');
+
+            document.querySelectorAll('.vak-panel').forEach(panel => panel.classList.add('hidden'));
+            document.getElementById(`panel-vak-${mode}`).classList.remove('hidden');
+        }
+
+        // --- Visual VAK: Inspeksi Bagian Nefron ---
+        const nephronData = {
+            filtrasi: {
+                title: '1. Badan Malpighi (Glomerulus & Kapsula Bowman)',
+                desc: 'Darah bertekanan tinggi masuk melalui arteriol aferen menuju anyaman kapiler glomerulus. Terjadi penyaringan molekul kecil melewati pori endotel kapiler dan podosit kapsula Bowman.',
+                proses: 'Filtrasi (Penyaringan Darah)',
+                teruskan: 'Air, Glukosa, Asam Amino, Ion, Urea (Urine Primer)',
+                tahan: 'Eritrosit (Sel Darah Merah) & Protein Albumin'
+            },
+            reabsorpsi: {
+                title: '2. Tubulus Kontortus Proksimal (TKP)',
+                desc: 'Sel-sel epitel TKP memiliki banyak mikrovili (brush border) dan mitokondria untuk menyerap kembali 100% zat berguna ke pembuluh kapiler peritubular melalui transpor aktif.',
+                proses: 'Reabsorpsi Obligat (Penyerapan Kembali)',
+                teruskan: 'Urea, Pigmen Empedu, Kelebihan Air (Urine Sekunder)',
+                tahan: '100% Glukosa, Asam Amino, & 65% Air Diserap Darah'
+            },
+            henle: {
+                title: '3. Lengkung Henle (Desendens & Asendens)',
+                desc: 'Berfungsi mengatur kepekatan (osmolaritas) urine. Lengan turun menyerap air secara osmosis, sedangkan lengan naik memompa keluar ion Na⁺ dan Cl⁻ secara aktif.',
+                proses: 'Pemekatan Filtrat (Countercurrent)',
+                teruskan: 'Urine Sekunder yang Lebih Terkonsentrasi',
+                tahan: 'Air (lengan turun) & Garam NaCl (lengan naik)'
+            },
+            augmentasi: {
+                title: '4. Tubulus Kontortus Distal (TKD)',
+                desc: 'Terjadi sekresi tubular (pengeluaran zat sisa dari darah ke dalam tubulus) untuk menjaga pH darah tetap stabil sekitar 7,4 dan membuang zat asing.',
+                proses: 'Augmentasi (Penambahan Zat Sisa)',
+                teruskan: 'Urine Sesungguhnya menuju Tubulus Kolektivus',
+                tahan: 'Ion H⁺, K⁺, Amonia (NH₃), & Sisa Obat Dibuang ke Urine'
+            },
+            kolektivus: {
+                title: '5. Tubulus Kolektivus (Saluran Pengumpul)',
+                desc: 'Menerima urine sesungguhnya dari beberapa nefron. Di sini hormon ADH bekerja mengatur seberapa banyak air yang masih perlu diserap kembali sebelum urine mengalir ke pelvis ginjal.',
+                proses: 'Pengumpulan & Regulasi ADH Akhir',
+                teruskan: 'Urine Akhir &rarr; Pelvis &rarr; Ureter &rarr; Kandung Kemih',
+                tahan: 'Air (Jika tubuh kekurangan cairan / ADH tinggi)'
+            }
+        };
+
+        function inspectNephron(partKey) {
+            const info = nephronData[partKey];
+            if (!info) return;
+            document.getElementById('visual-info-title').textContent = info.title;
+            document.getElementById('visual-info-desc').textContent = info.desc;
+            document.getElementById('visual-info-badge').innerHTML = `
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Proses Utama:</span> <span class="font-bold text-slate-800 text-right">${info.proses}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Aliran Lanjut:</span> <span class="font-bold text-emerald-700 text-right">${info.teruskan}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Transpor Zat:</span> <span class="font-bold text-ocean-700 text-right">${info.tahan}</span></div>
+            `;
+        }
+
+        // Animasi titik filtrat mengalir di sepanjang nefron
+        function toggleFlowAnimation() {
+            const dot = document.getElementById('filtrate-dot');
+            const btn = document.getElementById('btn-anim-flow');
+            if (appState.flowInterval) {
+                clearInterval(appState.flowInterval);
+                appState.flowInterval = null;
+                dot.classList.add('hidden');
+                btn.innerHTML = '<i class="fa-solid fa-play mr-1"></i> Jalankan Aliran Filtrat';
+                return;
+            }
+
+            const waypoints = [
+                {x: 80, y: 88, label: 'filtrasi'},
+                {x: 150, y: 75, label: 'reabsorpsi'},
+                {x: 210, y: 88, label: 'reabsorpsi'},
+                {x: 235, y: 170, label: 'henle'},
+                {x: 265, y: 265, label: 'henle'},
+                {x: 295, y: 170, label: 'henle'},
+                {x: 340, y: 80, label: 'augmentasi'},
+                {x: 410, y: 95, label: 'kolektivus'},
+                {x: 410, y: 245, label: 'kolektivus'}
+            ];
+            let idx = 0;
+            dot.classList.remove('hidden');
+            btn.innerHTML = '<i class="fa-solid fa-stop mr-1"></i> Hentikan Aliran';
+
+            appState.flowInterval = setInterval(() => {
+                const pt = waypoints[idx];
+                dot.setAttribute('cx', pt.x);
+                dot.setAttribute('cy', pt.y);
+                inspectNephron(pt.label);
+                idx = (idx + 1) % waypoints.length;
+            }, 900);
+        }
+
+        // --- Auditori VAK: Web Speech API Narasi ---
+        function playAudioLesson(type) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Browser kamu tidak mendukung fitur suara otomatis. Silakan baca transkrip di samping.', 'warning');
+                return;
+            }
+            window.speechSynthesis.cancel();
+
+            const texts = {
+                ringkasan: "Halo siswa hebat! Mari kita pahami pembentukan urine di nefron ginjal. Pertama, filtrasi di glomerulus menyaring darah menghasilkan urine primer yang masih mengandung glukosa. Kedua, reabsorpsi di tubulus proksimal menyerap kembali seluruh glukosa dan asam amino menghasilkan urine sekunder. Ketiga, augmentasi di tubulus distal menambahkan zat sisa seperti ion hidrogen dan amonia hingga terbentuk urine sesungguhnya.",
+                jembatan: "Ayo hafalkan dengan irama! Fil, Glo, Pri: Filtrasi di Glomerulus hasilkan urine primer. Re, Pro, Sek: Reabsorpsi di Proksimal hasilkan urine sekunder. Aug, Dis, Ses: Augmentasi di Distal hasilkan urine sesungguhnya!"
+            };
+
+            const utterance = new SpeechSynthesisUtterance(texts[type]);
+            utterance.lang = 'id-ID';
+            utterance.rate = 0.96;
+
+            const statusEl = document.getElementById('audio-status');
+            const waveEl = document.getElementById('audio-wave');
+
+            utterance.onstart = () => {
+                statusEl.textContent = 'Sedang memutar narasi guru...';
+                waveEl.classList.add('animate-pulse', 'bg-bio-500');
+            };
+            utterance.onend = () => {
+                statusEl.textContent = 'Selesai diputar';
+                waveEl.classList.remove('animate-pulse', 'bg-bio-500');
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopAudioLesson() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                document.getElementById('audio-status').textContent = 'Dihentikan';
+                document.getElementById('audio-wave').classList.remove('animate-pulse', 'bg-bio-500');
+            }
+        }
+
+        // --- Kinestetik VAK: Simulasi Homeostasis Ginjal ---
+        function toggleMembraneHealth() {
+            appState.membraneHealthy = !appState.membraneHealthy;
+            const btn = document.getElementById('sim-membrane-btn');
+            if (appState.membraneHealthy) {
+                btn.textContent = 'Kondisi: Sehat';
+                btn.className = 'px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow transition';
+            } else {
+                btn.textContent = 'Kondisi: Rusak / Bocor';
+                btn.className = 'px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold shadow transition';
+            }
+            updateKidneySimulation();
+        }
+
+        function updateKidneySimulation() {
+            const water = parseInt(document.getElementById('sim-water').value);
+            const glucose = parseInt(document.getElementById('sim-glucose').value);
+            const liquid = document.getElementById('urine-liquid');
+
+            // Update Label Input
+            const waterLabels = { 1: 'Dehidrasi (0.5 Liter)', 2: 'Normal (2.0 Liter)', 3: 'Berlebih (4.0 Liter)' };
+            document.getElementById('sim-water-val').textContent = waterLabels[water];
+            document.getElementById('sim-glucose-val').textContent = glucose === 1 ? 'Normal (95 mg/dL)' : 'Sangat Tinggi (>250 mg/dL)';
+
+            // Logika Fisiologis
+            let adhText = '', volText = '', heightPct = '55%', colorClass = 'bg-amber-300';
+            if (water === 1) {
+                adhText = 'Tinggi (Reabsorpsi air maksimal)';
+                volText = '0.5 L • Kuning Pekat';
+                heightPct = '25%';
+                colorClass = 'bg-amber-600';
+            } else if (water === 2) {
+                adhText = 'Sedang (Seimbang)';
+                volText = '1.5 L • Kuning Jerami';
+                heightPct = '55%';
+                colorClass = 'bg-amber-300';
+            } else {
+                adhText = 'Rendah (Reabsorpsi air minimal)';
+                volText = '3.2 L • Kuning Pucat Jernih';
+                heightPct = '88%';
+                colorClass = 'bg-yellow-100';
+            }
+
+            const gluOut = document.getElementById('out-glu');
+            if (glucose === 1) {
+                gluOut.textContent = 'Negatif (Diserap 100% di TKP)';
+                gluOut.className = 'text-sm font-bold text-emerald-400';
+            } else {
+                gluOut.textContent = 'Positif (Melampaui ambang TKP)';
+                gluOut.className = 'text-sm font-bold text-rose-400';
+            }
+
+            const proOut = document.getElementById('out-pro');
+            if (appState.membraneHealthy) {
+                proOut.textContent = 'Negatif (Tertahan Glomerulus)';
+                proOut.className = 'text-sm font-bold text-emerald-400';
+            } else {
+                proOut.textContent = 'Positif (Albuminuria / Kebocoran)';
+                proOut.className = 'text-sm font-bold text-rose-400';
+            }
+
+            // Update tampilan tabung reaksi dan ringkasan diagnosis
+            document.getElementById('out-adh').textContent = adhText;
+            document.getElementById('out-vol').textContent = volText;
+            liquid.style.height = heightPct;
+            liquid.className = `w-full transition-all duration-500 ${colorClass}`;
+
+            let diagMsg = '<strong>Analisis Fisiologis:</strong> Ginjal bekerja optimal menjaga homeostasis cairan dan zat terlarut tubuh.';
+            if (!appState.membraneHealthy && glucose === 2) {
+                diagMsg = '<strong>Peringatan Klinis Ganda:</strong> Terdeteksi <em>Albuminuria</em> (kerusakan filtrasi glomerulus) sekaligus <em>Glikosuria</em> (kadar gula darah melampaui batas reabsorpsi TKP).';
+            } else if (!appState.membraneHealthy) {
+                diagMsg = '<strong>Indikasi Albuminuria:</strong> Membran glomerulus mengalami kerusakan sehingga protein plasma lolos masuk ke dalam filtrat urine.';
+            } else if (glucose === 2) {
+                diagMsg = '<strong>Indikasi Diabetes Mellitus (Glikosuria):</strong> Kadar glukosa darah terlalu tinggi sehingga transporter di Tubulus Proksimal jenuh dan sisa glukosa terbuang bersama urine.';
+            } else if (water === 1) {
+                diagMsg = '<strong>Respons Dehidrasi:</strong> Hipofisis meningkatkan sekresi ADH untuk menghemat air di tubuh sehingga urine menjadi sedikit dan pekat.';
+            } else if (water === 3) {
+                diagMsg = '<strong>Respons Hidrasi Berlebih:</strong> Sekresi ADH ditekan agar kelebihan air segera dibuang melalui urine yang encer dan melimpah.';
+            }
+            document.getElementById('out-diagnosis').innerHTML = diagMsg;
+        }
+
+        // --- 3. Latihan Soal Interaktif (5 Soal Bertingkat dengan Respon Spesifik Per Opsi) ---
+        const quizQuestions = [
+            {
+                id: 1,
+                level: 'C2 • Pemahaman',
+                question: 'Urutan tahapan pembentukan urine di dalam nefron yang benar beserta hasil akhirnya adalah...',
+                options: [
+                    'Filtrasi (urine sekunder) &rarr; Reabsorpsi (urine primer) &rarr; Augmentasi (urine sesungguhnya)',
+                    'Filtrasi (urine primer) &rarr; Reabsorpsi (urine sekunder) &rarr; Augmentasi (urine sesungguhnya)',
+                    'Reabsorpsi (urine primer) &rarr; Filtrasi (urine sekunder) &rarr; Augmentasi (urine sesungguhnya)',
+                    'Augmentasi (urine primer) &rarr; Filtrasi (urine sekunder) &rarr; Reabsorpsi (urine sesungguhnya)'
+                ],
+                correct: 1,
+                optionFeedbacks: [
+                    'Kurang tepat. Kamu memilih urutan proses yang benar, tetapi hasil filtrasi dan reabsorpsinya tertukar. Ingat: penyaringan pertama menghasilkan urine PRIMER, bukan sekunder.',
+                    'Hebat! Jawabanmu benar. Proses selalu dimulai dari penyaringan darah (Filtrasi) menghasilkan urine primer, dilanjutkan penyerapan zat berguna (Reabsorpsi) menghasilkan urine sekunder, dan diakhiri penambahan zat sisa (Augmentasi) menjadi urine sesungguhnya.',
+                    'Belum tepat. Reabsorpsi adalah penyerapan kembali zat berguna, sehingga tidak mungkin terjadi sebelum darah disaring terlebih dahulu melalui proses filtrasi.',
+                    'Kurang tepat. Augmentasi adalah tahap akhir penambahan sisa metabolisme sebelum urine dibuang, bukan tahap awal pembentukan urine.'
+                ],
+                explanation: 'Cara mudah mengingatnya adalah singkatan FIL-GLO-PRI (Filtrasi di Glomerulus = Urine Primer), RE-PRO-SEK (Reabsorpsi di Proksimal = Urine Sekunder), dan AUG-DIS-SES (Augmentasi di Distal = Urine Sesungguhnya).'
+            },
+            {
+                id: 2,
+                level: 'C3 • Penerapan',
+                question: 'Pada orang yang sehat, zat manakah di bawah ini yang ditemukan pada urine primer di Kapsula Bowman, tetapi TIDAK lagi ditemukan pada urine sekunder?',
+                options: [
+                    'Urea dan asam urat',
+                    'Air dan garam mineral',
+                    'Glukosa dan asam amino',
+                    'Urobilin dan ion amonium'
+                ],
+                correct: 2,
+                optionFeedbacks: [
+                    'Kurang tepat. Urea dan asam urat adalah limbah beracun yang memang harus dibuang, sehingga tetap ada di urine primer maupun urine sekunder.',
+                    'Belum tepat. Air dan garam mineral hanya diserap sebagian sesuai kebutuhan tubuh, sehingga sisanya masih tetap terkandung dalam urine sekunder.',
+                    'Tepat sekali! Glukosa (gula darah) dan asam amino sangat berharga sebagai sumber energi dan pembangun sel, sehingga pada tubuh yang sehat keduanya diserap kembali 100% ke dalam darah saat melewati Tubulus Proksimal.',
+                    'Kurang tepat. Urobilin (pewarna urine) dan amonium justru merupakan zat sisa yang tetap dipertahankan untuk dibuang bersama urine.'
+                ],
+                explanation: 'Pada tahap reabsorpsi di Tubulus Kontortus Proksimal, ginjal menyelamatkan 100% zat gizi penting (glukosa dan asam amino) agar tidak terbuang sia-sia bersama urine.'
+            },
+            {
+                id: 3,
+                level: 'C4 • Analisis',
+                question: 'Ketika seseorang berolahraga berat di cuaca panas dan berkeringat banyak tanpa minum air, bagaimana respons sistem ekskresinya?',
+                options: [
+                    'Sekresi ADH menurun sehingga volume urine meningkat dan berwarna pucat',
+                    'Sekresi ADH meningkat sehingga permeabilitas tubulus kolektivus terhadap air meningkat',
+                    'Laju filtrasi glomerulus meningkat drastis untuk membuang kelebihan air',
+                    'Reabsorpsi air di lengkung Henle terhenti sepenuhnya'
+                ],
+                correct: 1,
+                optionFeedbacks: [
+                    'Kurang tepat. Jika volume urine meningkat saat tubuh kekurangan cairan, tubuh akan mengalami dehidrasi parah. Kondisi ini justru terjadi saat kita terlalu banyak minum air.',
+                    'Benar sekali! Saat tubuh kekurangan air akibat berkeringat, otak memerintahkan pelepasan hormon ADH (anti-diuretik) lebih banyak. Hormon ini "membuka pintu air" di saluran pengumpul agar air diserap kembali ke darah, membuat urine menjadi sedikit dan pekat.',
+                    'Belum tepat. Saat tubuh kekurangan cairan, ginjal justru berusaha menghemat air di dalam tubuh, bukan membuangnya.',
+                    'Kurang tepat. Penyerapan air di lengkung Henle tetap berjalan untuk menjaga keseimbangan cairan tubuh.'
+                ],
+                explanation: 'Hormon ADH (Antidiuretic Hormone) bekerja seperti "penjaga hemat air": ketika tubuh haus/dehidrasi, ADH naik agar ginjal menahan air tetap di tubuh sehingga urine menjadi sedikit dan berwarna kuning tua.'
+            },
+            {
+                id: 4,
+                level: 'C4 • Analisis Klinis',
+                question: 'Jika sampel urine seseorang diuji menggunakan reagen Biuret dan menghasilkan warna ungu, bagian nefron manakah yang kemungkinan mengalami kerusakan?',
+                options: [
+                    'Glomerulus',
+                    'Tubulus Kontortus Proksimal',
+                    'Lengkung Henle',
+                    'Tubulus Kontortus Distal'
+                ],
+                correct: 0,
+                optionFeedbacks: [
+                    'Analisis yang tepat! Warna ungu pada uji Biuret membuktikan adanya protein dalam urine (Albuminuria). Seharusnya protein berukuran besar tidak bisa lolos melewati saringan awal di Glomerulus.',
+                    'Kurang tepat. Tubulus proksimal bertugas menyerap kembali glukosa dan asam amino kecil, sedangkan penyaringan protein berukuran besar terjadi di tahap awal sebelum masuk ke tubulus.',
+                    'Belum tepat. Lengkung Henle berperan mengatur kepekatan garam dan air, bukan menyaring protein dari darah.',
+                    'Kurang tepat. Tubulus distal berfungsi menambahkan zat sisa (augmentasi), bukan tempat penyaringan protein darah.'
+                ],
+                explanation: 'Glomerulus bertindak seperti saringan halus yang menahan sel darah merah dan protein plasma. Jika glomerulus rusak atau meradang, protein akan bocor ke dalam urine dan terdeteksi ungu saat diuji reagen Biuret.'
+            },
+            {
+                id: 5,
+                level: 'C5 • Evaluasi HOTS',
+                question: 'Mengapa tekanan hidrostatik darah di dalam glomerulus lebih tinggi dibandingkan kapiler jaringan tubuh lainnya sehingga mendukung proses filtrasi?',
+                options: [
+                    'Karena glomerulus terletak langsung di bawah katup jantung',
+                    'Karena diameter arteriol aferen (masuk) lebih besar daripada arteriol eferen (keluar)',
+                    'Karena sel-sel podosit memompa darah masuk ke kapsula Bowman secara aktif',
+                    'Karena adanya kontraksi otot polos di sepanjang lengkung Henle'
+                ],
+                correct: 1,
+                optionFeedbacks: [
+                    'Kurang tepat. Ginjal terletak di rongga perut bagian belakang (pinggang), cukup jauh dari jantung.',
+                    'Sempurna! Bayangkan selang air yang ujung keluarnya dipersempit: tekanan air di dalamnya pasti meningkat. Begitu pula glomerulus, pembuluh masuk (aferen) lebih lebar daripada pembuluh keluar (eferen) sehingga tekanan penyaringan meningkat.',
+                    'Belum tepat. Sel podosit berfungsi membentuk celah penyaring di Kapsula Bowman, bukan sebagai pompa otot.',
+                    'Kurang tepat. Lengkung Henle tidak memiliki otot polos yang memompa darah menuju glomerulus.'
+                ],
+                explanation: 'Perbedaan ukuran diameter pembuluh darah masuk (arteriol aferen lebar) dan keluar (arteriol eferen sempit) menciptakan tekanan dorong alami yang sangat efektif untuk menyaring darah di glomerulus.'
+            }
+        ];
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = quizQuestions.map((q, idx) => `
+                <div class="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200/80" id="q-card-${q.id}">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <span class="text-xs font-bold text-bio-700 bg-bio-100 px-2.5 py-0.5 rounded-full">Soal #${idx + 1}</span>
+                        <span class="text-xs font-semibold text-slate-500">${q.level}</span>
+                    </div>
+                    <h4 class="font-display font-bold text-base sm:text-lg text-slate-900 mb-4">${q.question}</h4>
+                    <div class="space-y-2.5">
+                        ${q.options.map((opt, optIdx) => `
+                            <button onclick="answerQuiz(${q.id}, ${optIdx})" id="q-${q.id}-opt-${optIdx}"
+                                class="w-full text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-bio-400 text-sm text-slate-700 transition flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${String.fromCharCode(65 + optIdx)}</span>
+                                <span>${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="q-feedback-${q.id}" class="hidden mt-4 p-4 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
+                </div>
+            `).join('');
+        }
+
+        function answerQuiz(qId, selectedIdx) {
+            if (appState.quizAnswered[qId] !== undefined) return; // Kunci jawaban setelah dipilih
+
+            const qObj = quizQuestions.find(item => item.id === qId);
+            const isCorrect = selectedIdx === qObj.correct;
+            appState.quizAnswered[qId] = isCorrect;
+
+            if (isCorrect) {
+                appState.quizScore += 20;
+                playFeedbackTone(true);
+                showToast('Jawaban Benar! +20 Poin', 'success');
+            } else {
+                playFeedbackTone(false);
+                showToast('Jawaban Belum Tepat. Baca penjelasannya ya!', 'warning');
+            }
+
+            document.getElementById('quiz-score-badge').textContent = `${appState.quizScore} / 100`;
+            updateProgress();
+
+            // Tandai tombol opsi dengan lencana Benar / Pilihanmu
+            qObj.options.forEach((_, idx) => {
+                const btn = document.getElementById(`q-${qId}-opt-${idx}`);
+                btn.disabled = true;
+                btn.classList.remove('hover:border-bio-400');
+                if (idx === qObj.correct) {
+                    btn.classList.remove('bg-white', 'border-slate-200');
+                    btn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-950', 'font-semibold');
+                    btn.insertAdjacentHTML('beforeend', `<span class="ml-auto shrink-0 text-[11px] font-bold bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">Kunci Benar</span>`);
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.remove('bg-white', 'border-slate-200');
+                    btn.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-950');
+                    btn.insertAdjacentHTML('beforeend', `<span class="ml-auto shrink-0 text-[11px] font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-full">Pilihanmu</span>`);
+                }
+            });
+
+            // Tampilkan respon spesifik per opsi + kesimpulan mudah dipahami
+            const specificFeedback = qObj.optionFeedbacks[selectedIdx];
+            const fb = document.getElementById(`q-feedback-${qId}`);
+            fb.classList.remove('hidden');
+            if (isCorrect) {
+                fb.classList.add('bg-emerald-100/90', 'text-emerald-950', 'border', 'border-emerald-300');
+                fb.innerHTML = `
+                    <div class="font-bold text-emerald-800 text-sm mb-1"><i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> Respon Jawaban: BENAR!</div>
+                    <p class="mb-2">${specificFeedback}</p>
+                    <div class="p-2.5 rounded-lg bg-white/70 border border-emerald-200 text-xs text-slate-700">
+                        <strong><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> Inti Konsep:</strong> ${qObj.explanation}
+                    </div>
+                `;
+            } else {
+                fb.classList.add('bg-rose-100/90', 'text-rose-950', 'border', 'border-rose-300');
+                fb.innerHTML = `
+                    <div class="font-bold text-rose-800 text-sm mb-1"><i class="fa-solid fa-circle-xmark text-rose-600 mr-1.5"></i> Respon Jawaban: KURANG TEPAT</div>
+                    <p class="mb-2">${specificFeedback}</p>
+                    <div class="p-2.5 rounded-lg bg-white/80 border border-rose-200 text-xs text-slate-700">
+                        <strong><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> Penjelasan Mudah:</strong> ${qObj.explanation}
+                    </div>
+                `;
+            }
+        }
+
+        function resetQuiz() {
+            appState.quizAnswered = {};
+            appState.quizScore = 0;
+            document.getElementById('quiz-score-badge').textContent = '0 / 100';
+            renderQuiz();
+            updateProgress();
+            showToast('Latihan soal berhasil diulang. Silakan coba kembali!', 'info');
+        }
+
+        // --- 4. Evaluasi Studi Kasus Klinis ---
+        function evaluateCaseStudy() {
+            const diagnosis = document.getElementById('case-diagnosis').value;
+            const reasoning = document.getElementById('case-reasoning').value.trim();
+            const feedbackEl = document.getElementById('case-feedback');
+
+            if (!diagnosis) {
+                showToast('Silakan pilih diagnosis kelainan terlebih dahulu.', 'warning');
+                return;
+            }
+            if (reasoning.length < 15) {
+                showToast('Tuliskan penjelasan penalaran biologismu minimal 1 kalimat lengkap.', 'warning');
+                return;
+            }
+
+            feedbackEl.classList.remove('hidden');
+
+            if (diagnosis === 'diabetes_mellitus') {
+                appState.caseSolved = true;
+                updateProgress();
+                playFeedbackTone(true);
+                feedbackEl.className = 'p-4 rounded-xl bg-emerald-950/90 border border-emerald-500/60 text-xs sm:text-sm text-emerald-100 leading-relaxed';
+                feedbackEl.innerHTML = `
+                    <div class="font-bold text-emerald-300 mb-1"><i class="fa-solid fa-circle-check mr-1.5"></i> Analisis Klinis Tepat! (Diabetes Mellitus / Glikosuria)</div>
+                    <p class="mb-2">Hasil uji Benedict berwarna <strong>merah bata (+++)</strong> membuktikan adanya glukosa dalam urine akhir, sedangkan uji Biuret negatif menandakan fungsi penyaringan glomerulus masih normal.</p>
+                    <p class="text-emerald-200/90 text-xs"><strong>Mekanisme Biologis:</strong> Karena kadar glukosa darah pasien sangat tinggi akibat defisiensi/resistensi insulin, kapasitas transportasi pembawa glukosa pada tahap <strong>Reabsorpsi di Tubulus Kontortus Proksimal</strong> menjadi jenuh. Akibatnya, sebagian glukosa gagal diserap kembali dan ikut terbuang bersama urine.</p>
+                `;
+                showToast('Selamat! Analisis studi kasus berhasil diverifikasi.', 'success');
+            } else {
+                playFeedbackTone(false);
+                feedbackEl.className = 'p-4 rounded-xl bg-rose-950/90 border border-rose-500/60 text-xs sm:text-sm text-rose-100 leading-relaxed';
+                feedbackEl.innerHTML = `
+                    <div class="font-bold text-rose-300 mb-1"><i class="fa-solid fa-circle-xmark mr-1.5"></i> Diagnosis Belum Sesuai Data Lab</div>
+                    <p>Perhatikan kembali tabel urinalisis: <strong>Uji Biuret negatif (-)</strong> yang berarti tidak ada kebocoran protein di glomerulus, sedangkan <strong>Uji Benedict positif merah bata (+++)</strong> menunjukkan tingginya kadar glukosa dalam urine. Coba pilih kembali diagnosis yang berkaitan dengan gangguan penyerapan glukosa!</p>
+                `;
+                showToast('Diagnosis belum tepat, periksa kembali indikator reagen Benedict.', 'warning');
+            }
+        }
+
+        // --- 5. Refleksi Pembelajaran ---
+        function selectReflectionMood(btnEl, moodLabel) {
+            appState.reflectionMood = moodLabel;
+            document.querySelectorAll('.mood-btn').forEach(b => {
+                b.classList.remove('border-bio-600', 'bg-bio-50', 'ring-2', 'ring-bio-300');
+                b.classList.add('border-slate-200');
+            });
+            btnEl.classList.remove('border-slate-200');
+            btnEl.classList.add('border-bio-600', 'bg-bio-50', 'ring-2', 'ring-bio-300');
+        }
+
+        function generateReflectionSummary() {
+            const style = document.getElementById('ref-style').value;
+            const note = document.getElementById('ref-note').value.trim() || 'Memahami tahapan filtrasi, reabsorpsi, dan augmentasi di nefron ginjal.';
+
+            appState.reflectionDone = true;
+            updateProgress();
+            playFeedbackTone(true);
+
+            const card = document.getElementById('reflection-card');
+            card.classList.remove('hidden');
+            document.getElementById('ref-card-name').textContent = `${appState.studentName} • Skor Latihan: ${appState.quizScore}/100`;
+            document.getElementById('ref-card-body').innerHTML = `
+                Tingkat Pemahaman: <strong>${appState.reflectionMood}</strong> | Gaya Belajar Favorit: <strong>${style}</strong>.<br>
+                <em>Catatan Refleksi:</em> "${note}"
+            `;
+            showToast('Refleksi pembelajaran berhasil disimpan!', 'success');
+        }
+
+        function copyReflectionText() {
+            const nameText = document.getElementById('ref-card-name').textContent;
+            const bodyText = document.getElementById('ref-card-body').innerText;
+            const fullText = `Laporan Belajar Biologi (Sistem Ekskresi)\n${nameText}\n${bodyText}`;
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = fullText;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+
+            showToast('Ringkasan refleksi disalin ke clipboard!', 'success');
+        }
+
+        // --- Inisialisasi Awal ---
+        window.onload = function () {
+            renderQuiz();
+            updateKidneySimulation();
+            updateProgress();
+        };
+    </script>
+</body>
+</html>
